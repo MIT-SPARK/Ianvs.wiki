@@ -70,6 +70,7 @@ Catkin packages require a few changes:
   - Process is documented [here](https://docs.ros.org/en/jazzy/How-To-Guides/Migrating-from-ROS1/Migrating-CPP-Package-Example.html) for c++ packages
   - Note that messages and services are now both "Interfaces"
   - `catkin_python_setup` no longer requires `setup.py`
+  - When linking against ament interface targets, you shouldn't use `${package_name_LIBRARIES}` when trying to get private linkage; it is not de-duplicated and will take forever to link against. See the "How-To" guide for how to get private linkage and `ament_target_dependencies` to work
 
 ## Launch File Changes
 
