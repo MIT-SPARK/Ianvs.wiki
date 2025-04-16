@@ -6,6 +6,7 @@ Contents:
   - [Image Transport](#image-transport)
   - [Topic Latching](#topic-latching)
   - [Getting Around Inheriting From Node](#getting-around-inheriting-from-node)
+  - [Private Linkage with Ament Targets](#private-linkage-with-ament-targets)
 
 ### Convert rosbags
 
@@ -83,3 +84,24 @@ auto pub = rclcpp::create_publisher<std_msgs::msg::String>(nh, "some_topic", 1);
 ```
 
 See [here](https://github.com/MIT-SPARK/Ianvs/include/node_handle.h) for our standard implementation of a ROS1-like node handle.
+
+### Private Linkage with Ament Targets
+
+To get private linkage, you need to create a shim interface target:
+```cmake
+find_package(visualization_msgs REQUIRED)  # interface package we would like to hide
+
+add_library(cool_library SHARED src/some_library_file.cpp)
+
+## We can't use the normal approach because visualization_msgs::visualization_msgs does not exist
+## and we can't predict the actual target name to link against for interfaces
+# target_link_libraries(cool_library PRIVATE visualization_msgs::visualization_msgs)
+
+## Don't do this! this will take forever to compile
+# target_link_libraries(cool_library PRIVATE ${visualization_msgs_LIBRARIES})
+
+# This is the correct approach (you can add more deps as needed)
+add_library(private_shim INTERFACE)
+ament_target_dependencies(private_shim INTERFACE visualization_msgs)
+target_link_libraries(cool_library PRIVATE private_shim)
+```
